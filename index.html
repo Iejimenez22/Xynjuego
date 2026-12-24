@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <!-- =====================================
+         1. CONFIGURACIÓN GENERAL
+    ====================================== -->
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    >
+
+    <meta name="theme-color" content="#100b20">
+
+    <meta
+        name="description"
+        content="Xyn 2.0: Elyndra, un RPG 2D de exploración, magia y recuerdos perdidos."
+    >
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>Xyn — El reino de los recuerdos perdidos</title>
+
+    <!-- =====================================
+         2. ARCHIVOS EXTERNOS
+    ====================================== -->
+
+    <link rel="stylesheet" href="./style.css">
+    <script src="./game.js" defer></script>
+</head>
+
+<body>
+
+    <!-- =====================================
+         3. CONTENEDOR PRINCIPAL
+    ====================================== -->
+
+    <main id="game">
+
+        <!-- =====================================
+             4. TÍTULO DEL JUEGO
+        ====================================== -->
+
+        <header id="gameHeader">
+            <h1>XYN</h1>
+            <p>El reino de los recuerdos perdidos</p>
+        </header>
+
+        <!-- =====================================
+             5. CONTENEDOR DEL MAPA
+        ====================================== -->
+
+        <div id="gameFrame">
+
+            <!-- =====================================
+                 6. CANVAS
+            ====================================== -->
+
+            <canvas
+                id="canvas"
+                width="960"
+                height="640"
+                aria-label="Mapa del Reino de Elyndra"
+            ></canvas>
+
+            <!-- =====================================
+                 7. HUD
+            ====================================== -->
+
+            <div id="hud">
+
+                <div class="hudBox">
+                    ✨ FRAGMENTOS
+                    <br>
+                    <span id="crystalCount">0 / 3</span>
+                </div>
+
+                <div
+                    id="zoneIndicator"
+                    class="hudBox zoneBox"
+                >
+                    🌲 BOSQUE DE ELYNDRA
+                </div>
+
+                <div class="hudBox">
+                    💜 VIDAS
+                    <br>
+                    <span id="lifeCount">❤️❤️❤️</span>
+                </div>
+
+            </div>
+
+            <!-- =====================================
+                 8. MENSAJES
+            ====================================== -->
+
+            <div
+                id="message"
+                role="status"
+                aria-live="polite"
+            ></div>
+
+            <!-- =====================================
+                 9. BOTÓN DE PAUSA PC
+            ====================================== -->
+
+            <button
+                id="pauseButton"
+                class="pauseButton"
+                type="button"
+                aria-label="Pausar o continuar el juego"
+            >
+                ⏸
+            </button>
+
+            <!-- =====================================
+                 10. PANTALLA INICIAL
+            ====================================== -->
+
+            <section
+                id="startScreen"
+                class="screen"
+                aria-label="Pantalla inicial"
+            >
+
+                <div class="panel">
+
+                    <div class="startIcon">🌙</div>
+
+                    <h2>EL REINO DE ELYNDRA</h2>
+
+                    <p>
+                        Hace mucho tiempo, este reino
+                        estaba iluminado por miles
+                        de estrellas.
+                    </p>
+
+                    <p>
+                        Pero un día, su luz desapareció...
+                        y ahora necesita una nueva
+                        aventurera.
+                    </p>
+
+                    <p class="highlightText">
+                        Xyn, tu historia comienza aquí.
+                        Cuidado con las sombras del bosque.
+                        Tus guardianes te protegerán.
+                    </p>
+
+                    <button
+                        id="startButton"
+                        class="pixelButton"
+                        type="button"
+                    >
+                        COMENZAR AVENTURA ✨
+                    </button>
+
+                    <!-- Solicita pantalla completa en Android -->
+                    <button
+                        id="fullscreenButton"
+                        class="pixelButton fullscreenButton"
+                        type="button"
+                        aria-label="Activar pantalla completa"
+                    >
+                        ⛶ JUGAR EN PANTALLA COMPLETA
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 11. PANTALLA DE PAUSA
+            ====================================== -->
+
+            <section
+                id="pauseScreen"
+                class="screen hidden"
+                aria-label="Juego en pausa"
+            >
+
+                <div class="panel pausePanel">
+
+                    <div class="pauseIcon">⏸️</div>
+
+                    <h2>JUEGO EN PAUSA</h2>
+
+                    <p>
+                        Tu aventura por Elyndra
+                        está esperando.
+                    </p>
+
+                    <button
+                        id="resumeButton"
+                        class="pixelButton"
+                        type="button"
+                    >
+                        ▶️ CONTINUAR
+                    </button>
+
+                    <button
+                        id="pauseRestartButton"
+                        class="pixelButton restartButton"
+                        type="button"
+                    >
+                        🔄 REINICIAR AVENTURA
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 12. PANTALLA FINAL
+            ====================================== -->
+
+            <section
+                id="ending"
+                class="screen hidden"
+                aria-label="Pantalla final"
+            >
+
+                <div class="panel">
+
+                    <div class="heart">💜✨🐈</div>
+
+                    <h2>¡MISIÓN COMPLETADA!</h2>
+
+                    <p>
+                        Has devuelto la luz a Elyndra.
+                        Las estrellas vuelven a brillar
+                        y los guardianes están felices.
+                    </p>
+
+                    <p>
+                        Pero todavía queda un último
+                        recuerdo por descubrir...
+                    </p>
+
+                    <button
+                        id="letterButton"
+                        class="pixelButton"
+                        type="button"
+                    >
+                        ABRIR ÚLTIMO TESORO 💜
+                    </button>
+
+                    <!-- =====================================
+                         13. CARTA FINAL
+                    ====================================== -->
+
+                    <div id="letter">
+
+                        <div class="letterIcon">🌷</div>
+
+                        <p class="letterTitle">Para Xyn</p>
+
+                        <p>
+                            Quiero que sepas que eres
+                            una chica increíble y
+                            maravillosa, no dejes que
+                            nadie apague esa chispa
+                            que te hace tan especial.
+                        </p>
+
+                        <p class="letterLove">
+                            Te quiero mucho 💜
+                        </p>
+
+                        <p class="letterFooter">
+                            Gracias por ser parte
+                            de esta pequeña aventura.
+                        </p>
+
+                    </div>
+
+                    <button
+                        id="restartButton"
+                        class="pixelButton restartButton"
+                        type="button"
+                    >
+                        VOLVER A JUGAR ↻
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 14. INVENTARIO
+            ====================================== -->
+
+            <section
+                id="inventoryScreen"
+                class="screen hidden"
+                aria-label="Inventario de Xyn"
+            >
+
+                <div class="panel inventoryPanel">
+
+                    <div class="inventoryHeader">
+
+                        <h2>🎒 INVENTARIO</h2>
+
+                        <p>
+                            Objetos encontrados durante
+                            la aventura.
+                        </p>
+
+                    </div>
+
+                    <!-- =====================================
+                         15. CONTENIDO DEL INVENTARIO
+                    ====================================== -->
+
+                    <div class="inventoryLayout">
+
+                        <div class="inventoryLeft">
+
+                            <div
+                                id="inventoryGrid"
+                                class="inventoryGrid"
+                                role="group"
+                                aria-label="Casillas del inventario"
+                            >
+
+                                <!-- FILA 1 -->
+
+                                <button class="inventorySlot" type="button" data-slot="0" aria-label="Casilla 1"></button>
+                                <button class="inventorySlot" type="button" data-slot="1" aria-label="Casilla 2"></button>
+                                <button class="inventorySlot" type="button" data-slot="2" aria-label="Casilla 3"></button>
+                                <button class="inventorySlot" type="button" data-slot="3" aria-label="Casilla 4"></button>
+                                <button class="inventorySlot" type="button" data-slot="4" aria-label="Casilla 5"></button>
+                                <button class="inventorySlot" type="button" data-slot="5" aria-label="Casilla 6"></button>
+                                <button class="inventorySlot" type="button" data-slot="6" aria-label="Casilla 7"></button>
+                                <button class="inventorySlot" type="button" data-slot="7" aria-label="Casilla 8"></button>
+                                <button class="inventorySlot" type="button" data-slot="8" aria-label="Casilla 9"></button>
+                                <button class="inventorySlot" type="button" data-slot="9" aria-label="Casilla 10"></button>
+
+                                <!-- FILA 2 -->
+
+                                <button class="inventorySlot" type="button" data-slot="10" aria-label="Casilla 11"></button>
+                                <button class="inventorySlot" type="button" data-slot="11" aria-label="Casilla 12"></button>
+                                <button class="inventorySlot" type="button" data-slot="12" aria-label="Casilla 13"></button>
+                                <button class="inventorySlot" type="button" data-slot="13" aria-label="Casilla 14"></button>
+                                <button class="inventorySlot" type="button" data-slot="14" aria-label="Casilla 15"></button>
+                                <button class="inventorySlot" type="button" data-slot="15" aria-label="Casilla 16"></button>
+                                <button class="inventorySlot" type="button" data-slot="16" aria-label="Casilla 17"></button>
+                                <button class="inventorySlot" type="button" data-slot="17" aria-label="Casilla 18"></button>
+                                <button class="inventorySlot" type="button" data-slot="18" aria-label="Casilla 19"></button>
+                                <button class="inventorySlot" type="button" data-slot="19" aria-label="Casilla 20"></button>
+
+                                <!-- FILA 3 -->
+
+                                <button class="inventorySlot" type="button" data-slot="20" aria-label="Casilla 21"></button>
+                                <button class="inventorySlot" type="button" data-slot="21" aria-label="Casilla 22"></button>
+                                <button class="inventorySlot" type="button" data-slot="22" aria-label="Casilla 23"></button>
+                                <button class="inventorySlot" type="button" data-slot="23" aria-label="Casilla 24"></button>
+                                <button class="inventorySlot" type="button" data-slot="24" aria-label="Casilla 25"></button>
+                                <button class="inventorySlot" type="button" data-slot="25" aria-label="Casilla 26"></button>
+                                <button class="inventorySlot" type="button" data-slot="26" aria-label="Casilla 27"></button>
+                                <button class="inventorySlot" type="button" data-slot="27" aria-label="Casilla 28"></button>
+                                <button class="inventorySlot" type="button" data-slot="28" aria-label="Casilla 29"></button>
+                                <button class="inventorySlot" type="button" data-slot="29" aria-label="Casilla 30"></button>
+
+                                <!-- FILA 4 -->
+
+                                <button class="inventorySlot" type="button" data-slot="30" aria-label="Casilla 31"></button>
+                                <button class="inventorySlot" type="button" data-slot="31" aria-label="Casilla 32"></button>
+                                <button class="inventorySlot" type="button" data-slot="32" aria-label="Casilla 33"></button>
+                                <button class="inventorySlot" type="button" data-slot="33" aria-label="Casilla 34"></button>
+                                <button class="inventorySlot" type="button" data-slot="34" aria-label="Casilla 35"></button>
+                                <button class="inventorySlot" type="button" data-slot="35" aria-label="Casilla 36"></button>
+                                <button class="inventorySlot" type="button" data-slot="36" aria-label="Casilla 37"></button>
+                                <button class="inventorySlot" type="button" data-slot="37" aria-label="Casilla 38"></button>
+                                <button class="inventorySlot" type="button" data-slot="38" aria-label="Casilla 39"></button>
+                                <button class="inventorySlot" type="button" data-slot="39" aria-label="Casilla 40"></button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- =====================================
+                             16. INFORMACIÓN DEL OBJETO
+                        ====================================== -->
+
+                        <aside
+                            id="inventoryDetails"
+                            class="inventoryDetails"
+                            aria-label="Información del objeto seleccionado"
+                        >
+
+                            <div
+                                id="selectedItemIcon"
+                                class="selectedItemIcon"
+                            >
+                                ✨
+                            </div>
+
+                            <h3 id="selectedItemName">
+                                Ningún objeto seleccionado
+                            </h3>
+
+                            <p
+                                id="selectedItemType"
+                                class="itemType"
+                            >
+                                Tipo: Ninguno
+                            </p>
+
+                            <p id="selectedItemDescription">
+                                Selecciona un objeto del
+                                inventario para conocer
+                                su historia y propiedades.
+                            </p>
+
+                            <div class="itemProperties">
+
+                                <p id="selectedItemStats">
+                                    Sin propiedades.
+                                </p>
+
+                            </div>
+
+                        </aside>
+
+                    </div>
+
+                    <!-- =====================================
+                         17. COMPATIBILIDAD ANTERIOR
+                    ====================================== -->
+
+                    <div
+                        id="ironSwordItem"
+                        class="inventoryItem hidden"
+                        hidden
+                    >
+
+                        <span class="itemIcon">⚔️</span>
+
+                        <div class="itemInfo">
+
+                            <strong>Espada de Hierro</strong>
+
+                            <p id="ironSwordStatus">
+                                No encontrada
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        id="closeInventoryButton"
+                        class="pixelButton"
+                        type="button"
+                    >
+                        CERRAR INVENTARIO
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 18. TRANSICIÓN A LUNARETH
+            ====================================== -->
+
+            <section
+                id="lunarethScreen"
+                class="screen hidden"
+                aria-label="Entrada a Las Ruinas de Lunareth"
+            >
+
+                <div class="panel">
+
+                    <div class="startIcon">🏰</div>
+
+                    <h2>LAS RUINAS DE LUNARETH</h2>
+
+                    <p>
+                        El antiguo portón se abre
+                        lentamente ante Xyn.
+                    </p>
+
+                    <p>
+                        Más allá del bosque descansan
+                        las ruinas de una ciudad olvidada.
+                    </p>
+
+                    <p class="highlightText">
+                        Los recuerdos nunca desaparecen.
+                        Solo esperan a alguien capaz
+                        de encontrarlos.
+                    </p>
+
+                    <button
+                        id="enterLunarethButton"
+                        class="pixelButton"
+                        type="button"
+                    >
+                        CONTINUAR AVENTURA 🌙
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- =====================================
+             19. CONTROLES PARA ANDROID
+        ====================================== -->
+
+        <div id="mobileControls">
+
+            <!-- =====================================
+                 20. CRUCETA
+            ====================================== -->
+
+            <div class="dpad">
+
+                <button
+                    class="control up"
+                    type="button"
+                    data-dir="up"
+                    aria-label="Mover hacia arriba"
+                >
+                    ▲
+                </button>
+
+                <button
+                    class="control left"
+                    type="button"
+                    data-dir="left"
+                    aria-label="Mover hacia la izquierda"
+                >
+                    ◀
+                </button>
+
+                <button
+                    class="control down"
+                    type="button"
+                    data-dir="down"
+                    aria-label="Mover hacia abajo"
+                >
+                    ▼
+                </button>
+
+                <button
+                    class="control right"
+                    type="button"
+                    data-dir="right"
+                    aria-label="Mover hacia la derecha"
+                >
+                    ▶
+                </button>
+
+            </div>
+
+            <!-- =====================================
+                 21. BOTONES DE ACCIÓN
+            ====================================== -->
+
+            <div class="actionControls">
+
+                <button
+                    id="actionButton"
+                    type="button"
+                    aria-label="Interactuar o atacar"
+                >
+                    ⚔️ ACTUAR
+                </button>
+
+                <button
+                    id="inventoryButton"
+                    type="button"
+                    aria-label="Abrir inventario"
+                >
+                    🎒
+                </button>
+
+                <button
+                    id="mobilePauseButton"
+                    class="mobilePauseButton"
+                    type="button"
+                    aria-label="Pausar el juego"
+                >
+                    ⏸
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- =====================================
+             22. INSTRUCCIONES PARA PC
+        ====================================== -->
+
+        <div class="instructions">
+
+            Moverse: WASD o flechas
+
+            · Interactuar y atacar: CLIC IZQUIERDO
+
+            · Inventario: I
+
+            · Pausa: P
+
+        </div>
+
+    </main>
+
+</body>
+</html>
